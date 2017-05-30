@@ -14,6 +14,7 @@ Let's assume we're using an internal COM port with a preconfigured resource of I
 All of the modern PC's are ACPI-based. Since our serial port is internal, it is a platform device, which is
 described in ACPI tables. Physically it is an LPC bus device, but in terms of Windows it is an ACPI device.
 Windows doesn't really care what the physical bus is while it is fully described by the ACPI.
+![COM port bus and resources](https://github.com/honorarybot/PulseDbg/blob/master/WikiPic/comres.png)
 
 So, we have an initialization code in serial.sys that starts serial ports enumerated with serenum.sys which in
 turn recieves info from the ACPI. Serial.sys tests serial port presence (ref code). And if the test fails, Windows

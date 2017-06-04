@@ -1,6 +1,7 @@
 Thanks to the brilliant work of VmWare crew, Pulse hypervisor can be launched under VmWare. The whole thing is about supporting nested virtualization. From my experience it's a very tough task, so kudos again to the VmWare inc.
 
 But as you might guess, certain tweaks have to be done in order to run Pulse under VmWare.
+- Make sure you're using the latest version of VmWare
 - The virtual machine firmware type has to be EFI
 
 ![EFI settings](https://github.com/honorarybot/PulseDbg/blob/master/WikiPic/vmwefi.png)

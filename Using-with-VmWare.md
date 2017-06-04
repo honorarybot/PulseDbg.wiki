@@ -20,6 +20,7 @@ You can currently use virtual Serial port as a transport. Some tips on configuri
 
 You can boot by setting up PXE (Custom DHCP + TFTP server) or by connecting a USB stick to the virtual machine.
 
+![Boot settings](https://github.com/honorarybot/PulseDbg/blob/master/WikiPic/vmwboot.png)
 
 ### # Why is only one core allowed?
 VmWare guys are not yet crazy enough to support all of the VMX features virtualization, so there are some missing at the moment. While it's technically possible to launch multiple cores in a nested hypervisor, this possibility didn't fit into my architecture, which was designed for bare metal mostly.

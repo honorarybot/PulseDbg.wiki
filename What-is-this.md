@@ -10,6 +10,7 @@ Supported environment:
 - Intel Core I* processor
 - UEFI capable firmware
 - UEFI capable OS: by this I mean it was installed in UEFI mode on GPT partition
+- CSM capable firmware: i.e. UEFI that supports Compatibility Support Module for launching legacy bootloaders
 
 Supported transports:
 - Internal COM port

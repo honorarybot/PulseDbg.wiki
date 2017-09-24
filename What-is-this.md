@@ -15,6 +15,8 @@ Supported environment:
 Supported transports:
 - Internal COM port
 - FireWire 1394 controller
+- USB 2 Debug Port (with USB 2.0 Debug Cable)
+- Intel Network Cards
 
 This is a first super early alpha release. So, there are some limitations in current implementation:
 - Read-only mode: no memory writes, no context setting

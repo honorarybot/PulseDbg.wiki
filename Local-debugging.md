@@ -1,0 +1,1 @@
+You can use local debug transport for live debugging. However, you can't break into your current OS, because it would halt and deadlock. So, just like LiveKD, you can observe and modify hardware resources.

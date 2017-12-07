@@ -20,3 +20,7 @@ you're choosing UEFI boot (opposed to legacy).
 2. Launching client part
 
 Double-click executable file and follow the instructions.
+
+**Hint!**
+You may also check out a video made by ApertureSecurity, which is a visual example of setting the debugger up with VmWare:
+https://www.youtube.com/watch?v=RU09zWsfIa0

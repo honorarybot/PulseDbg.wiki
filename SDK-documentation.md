@@ -81,35 +81,116 @@ The way the debugging session works is there is a communication between a debugg
 
 ## Useful functions
 
-Too tired for today, so just...
+First of all, when the target is running, it has a certain polling rate (configurable with PulseConfig utility). So keep in mind that there will be a longer delay (or even timeout fails) when calling Ps* functions with a running target. It is not prohibited to call target command functions on a running target, but several calls (like settings a breakpoint) are not SMP-safe. Freezing the target execution guarantees SMP-safety and also gives you the shortest possible delay of a function call.
+Second, the hypervisor natively works with physical addresses, so you'll have to get used a little to this fact. I'd recommend reviewing x86 architecture basics.
+All of those functions take an engine handle as an input, so I will omit it in function parameters description.
 
-* PsPing
-* PsGo
-* PsBreakIn
-* PsStep
-* PsSwitchCpu
-* PsReboot
-* PsReadVirtualMemory
-* PsWriteVirtualMemory
-* PsReadLinearMemory
-* PsWriteLinearMemory
-* PsReadPhysicalMemory
-* PsWritePhysicalMemory
-* PsGetContext
-* PsSetContext
-* PsGetExtendedContext
-* PsSetExtendedContext
-* PsReadIo
-* PsWriteIo
-* PsGetStateInfo
-* PsGetCpuInfo
-* PsCpuId
-* PsReadMsr
-* PsWriteMsr
-* PsSearchVirtualMemory
-* PsSearchLinearMemory
-* PsSearchPhysicalMemory
-* PsWalkPageVirtual
-* PsWalkPageLinear
-* PsVirtualToPhysical
-* PsLinearToPhysical
+### Target state manipulation functions
+
+**PsPing** - dummy procedure, can be used to check if there is a connection between the client and the hypervisor.
+
+**PsGo** - let the target go, resume target execution from the frozen state.
+
+**PsBreakIn** - break into the debugger, freeze target execution.
+
+**PsStep** - perform a single-step. Has an boolean parameter which controls if an interrupt suppression is needed. By default, when single-stepping a target, if there is an interrupt pending on a current processor core, you will step into the interrupt handler. To avoid this, use "SuppressInterrupts" set to 1.
+
+**PsSwitchCpu** - for an SMP system allows you to switch current processor core. "TargetCpuIndex" is self-documenting I guess.
+
+**PsReboot** - reboots the target.
+
+### Target command functions
+
+**PsReadVirtualMemory** - reads the target virtual memory. Has the following parameters:
+* PageTableAddress - the address of a page table used to translate guest virtual address to a physical one. As a reminder, current page table address resides in the CR3 register.
+* SelectorValue - the segment selector value.
+* Offset - offset within a segment set by a SelectorValue.
+* pBuffer - read operation target buffer.
+* cbToRead - how many bytes you want to read.
+* pcbRead - optional variable, how many bytes were actually read.
+
+**PsWriteVirtualMemory** - writes the target virtual memory. Has the following parameters:
+* PageTableAddress - the address of a page table used to translate guest virtual address to a physical one. As a reminder, current page table address resides in the CR3 register.
+* SelectorValue - the segment selector value.
+* Offset - offset within a segment set by a SelectorValue.
+* pBuffer - write operation source buffer.
+* cbToRead - how many bytes you want to write.
+* pcbRead - optional variable, how many bytes were actually written.
+
+**PsReadLinearMemory** - reads the target linear memory. Same parameters as in **PsReadVirtualMemory**, but uses linear address to read instead of segment selector + offset.
+
+**PsWriteLinearMemory** - writes the target linear memory. Same parameters as in **PsWriteVirtualMemory**, but uses linear address to read instead of segment selector + offset.
+
+**PsReadPhysicalMemory** - reads the target physical memory. Same parameters as in **PsReadVirtualMemory**, but uses physical address to read instead of segment selector + offset.
+
+**PsWritePhysicalMemory** - writes the target physical memory. Same parameters as in **PsWriteVirtualMemory**, but uses physical address to read instead of segment selector + offset.
+
+**PsGetContext** - reads the current CPU registers. The "RegMask" parameter is used to choose what registers are retrieved.
+
+**PsSetContext** - sets the current CPU registers. The "RegMask" parameter is used to choose what registers are set.
+
+**PsGetExtendedContext** - reads the current CPU extended (FPU and so) registers. The "RegMask" parameter is used to choose what registers are retrieved.
+
+**PsSetExtendedContext** - sets the current CPU extended (FPU and so) registers. The "RegMask" parameter is used to choose what registers are set.
+
+**PsReadIo** - performs I/O port read operation. Has the following parameters:
+* Port - I/O port address.
+* AccessSize - I/O port access size. Valid values are 1, 2, 4.
+* pBuffer - target buffer.
+* cbToRead - how many bytes you want to read.
+* pcbRead - optional variable, how many bytes were actually read.
+
+**PsWriteIo** - performs I/O port write operation. The parameters are similar to **PsReadIo** function.
+
+**PsGetStateInfo** - gets the current state info into PPS_STATE_INFO structure. The "EventCode" is not meaningful for now, ignore it.
+
+**PsGetCpuInfo** - gets the CPU information, i.e. current CPU index and CPU count. Both parameters are optional.
+
+**PsCpuId** - performs CPIUD instruction on a current CPU core. Parameters are identical to CPIUD instruction documentation at Intel's Software Developer's Manual.
+
+**PsReadMsr** - reads a Model-Specific Register value.
+
+**PsWriteMsr** - writes a Model-Specific Register value.
+
+**PsSearchVirtualMemory** - performs a pattern lookup in the target's virtual memory. Has the following parameters:
+* PageTableAddress - the address of a page table used to translate guest virtual address to a physical one. As a reminder, current page table address resides in the CR3 register.
+* Selector - the segment selector value.
+* StartOffset - offset within a segment set by a SelectorValue. Denotes the starting point for pattern searching.
+* EndOffset - offset within a segment set by a SelectorValue. Denotes the ending point for pattern searching.
+* pPattern - a buffer with a pattern to be searched in the target's virtual memory.
+* PatternSize - size of a pattern.
+* SearchStep - a value used for incrementing (or decrementing, if EndOffset < StartOffset) the address used to "memcmp" with the pattern.
+* IgnoreGaps - boolean variable. If set to 0, the search process stops when an unmapped memory is reached.
+* pResult - result address of a pattern, if found.
+
+**PsSearchLinearMemory** - performs a pattern lookup in the target's linear memory. Has parameters similar to **PsSearchVirtualMemory**.
+
+**PsSearchPhysicalMemory** - performs a pattern lookup in the target's physical memory. Has parameters similar to **PsSearchVirtualMemory**.
+
+**PsWalkPageVirtual** - stores page table entries for a virtual address. The address to walk is set similar to **PsSearchVirtualMemory**. The resulting structure is "PS_PAGE_WALK_INFO" has the following fields:
+* NumEntries - resolved entry count.
+* MaxEntries - maximum entries possible for the current paging mode.
+* PageWalkMode - current paging mode.
+* LastValidEntry - last valid entry.
+* ValidTranslation - if the whole translation is valid, set to 1.
+* Entry - page table entries array.
+
+**PsWalkPageLinear** - stores page table entries for a linear address. Has parameters similar to **PsWalkPageVirtual**.
+
+**PsVirtualToPhysical** - converts the virtual address to the physical one.
+
+**PsLinearToPhysical** - converts the linear address to the physical one.
+
+**PsSetBreakPoint** - sets a breakpoint on a physical address. The "pBreakPointId" parameter is optional, but used for the other breakpoint operations.
+
+**PsRemoveBreakPoint** - removes a breakpoint by ID.
+
+**PsClearBreakPoints** - removes all breakpoints.
+
+**PsAddBreakPointFilter** - adds a filter to the breakpoint by ID. There might be several filters for a single breakpoint. Has the following parameters:
+* PageTable - a page table that is used to decide whether the breakpoint is suppressed or leads to the debugger break-in. Used primarily to bind a breakpoint to a certain process in the operating system.
+* Address - a RIP register value that is used to decide whether to stop the target execution.
+* ThreadBase - a GS base value that is used to decide whether to stop the target execution. Used to bind a breakpoint to a certain application thread.
+* Selector - CS value that is used to decide whether to stop the target execution.
+
+**PsRemoveBreakPointFilter** - removes a previously set filter from a breakpoint.

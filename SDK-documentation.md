@@ -117,13 +117,13 @@ All of those functions take an engine handle as an input, so I will omit it in f
 * cbToRead - how many bytes you want to write.
 * pcbRead - optional variable, how many bytes were actually written.
 
-**PsReadLinearMemory** - reads the target linear memory. Same parameters as in **PsReadVirtualMemory**, but uses linear address to read instead of segment selector + offset.
+**PsReadLinearMemory** - reads the target linear memory. Same parameters as in PsReadVirtualMemory, but uses linear address to read instead of segment selector + offset.
 
-**PsWriteLinearMemory** - writes the target linear memory. Same parameters as in **PsWriteVirtualMemory**, but uses linear address to read instead of segment selector + offset.
+**PsWriteLinearMemory** - writes the target linear memory. Same parameters as in PsWriteVirtualMemory, but uses linear address to read instead of segment selector + offset.
 
-**PsReadPhysicalMemory** - reads the target physical memory. Same parameters as in **PsReadVirtualMemory**, but uses physical address to read instead of segment selector + offset.
+**PsReadPhysicalMemory** - reads the target physical memory. Same parameters as in PsReadVirtualMemory, but uses physical address to read instead of segment selector + offset.
 
-**PsWritePhysicalMemory** - writes the target physical memory. Same parameters as in **PsWriteVirtualMemory**, but uses physical address to read instead of segment selector + offset.
+**PsWritePhysicalMemory** - writes the target physical memory. Same parameters as in PsWriteVirtualMemory, but uses physical address to read instead of segment selector + offset.
 
 **PsGetContext** - reads the current CPU registers. The "RegMask" parameter is used to choose what registers are retrieved.
 
@@ -163,11 +163,11 @@ All of those functions take an engine handle as an input, so I will omit it in f
 * IgnoreGaps - boolean variable. If set to 0, the search process stops when an unmapped memory is reached.
 * pResult - result address of a pattern, if found.
 
-**PsSearchLinearMemory** - performs a pattern lookup in the target's linear memory. Has parameters similar to **PsSearchVirtualMemory**.
+**PsSearchLinearMemory** - performs a pattern lookup in the target's linear memory. Has parameters similar to PsSearchVirtualMemory.
 
-**PsSearchPhysicalMemory** - performs a pattern lookup in the target's physical memory. Has parameters similar to **PsSearchVirtualMemory**.
+**PsSearchPhysicalMemory** - performs a pattern lookup in the target's physical memory. Has parameters similar to PsSearchVirtualMemory.
 
-**PsWalkPageVirtual** - stores page table entries for a virtual address. The address to walk is set similar to **PsSearchVirtualMemory**. The resulting structure is "PS_PAGE_WALK_INFO" has the following fields:
+**PsWalkPageVirtual** - stores page table entries for a virtual address. The address to walk is set similar to PsSearchVirtualMemory. The resulting structure is "PS_PAGE_WALK_INFO" has the following fields:
 * NumEntries - resolved entry count.
 * MaxEntries - maximum entries possible for the current paging mode.
 * PageWalkMode - current paging mode.
@@ -175,7 +175,7 @@ All of those functions take an engine handle as an input, so I will omit it in f
 * ValidTranslation - if the whole translation is valid, set to 1.
 * Entry - page table entries array.
 
-**PsWalkPageLinear** - stores page table entries for a linear address. Has parameters similar to **PsWalkPageVirtual**.
+**PsWalkPageLinear** - stores page table entries for a linear address. Has parameters similar to PsWalkPageVirtual.
 
 **PsVirtualToPhysical** - converts the virtual address to the physical one.
 

@@ -23,6 +23,7 @@ Let's take a closer look on function groups...
 **TransportCreate** - creates a transport instance, the TransportType parameter is a PS_TRANSPORT_TYPE enumeration type. Currently available transports are:
 * pttInvalid - Invalid transport, for testing purposes. Don't bother it will fail
 * pttSerial - for serial ports
+* pttNet - for networking
 * pttPipe - Windows specific, used primarily for VmWare having a serial port bound to a pipe
 * pttLocal - used for local debugging (see Wiki)
 
